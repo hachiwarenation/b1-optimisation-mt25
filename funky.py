@@ -11,6 +11,9 @@ class Funct2D():
         self.samples = 101 # samples along each of x, y axes
         self.epsilon = 0.0001 # epsilon because epsilon-delta definition of limit
 
+    def run(self,x,y):
+        return self.f(x,y)
+
     def gradient(self,x,y):
         """Return a gradient vector (u,v) at some (x,y) in Cartesian form
         Calculation by central difference approximation, governed by self.epsilon"""
@@ -66,6 +69,20 @@ class Funct2D():
     def showmin(self):
         plt.plot(1,1,"ro",label="global minimum at (1,1)")
 
+class Rosenbrock(Funct2D):
+    def __init__(self,func):
+        super().__init__(rosenbrock)
+
+    def gradient(self,x,y):
+        u = 400*x*(x**2-y)+2*(x-1)
+        v = 200*(y-x**2)
+        return u,v
+    
+    def hessian(self,x,y):
+        uu = 400*(3*x**2-y)+2
+        uv = -400*x
+        vv = 200
+        return ((uu,uv),(uv,vv))
 
 def rosenbrock(x,y):
     return 100*(y-x**2)**2+(1-x)**2
