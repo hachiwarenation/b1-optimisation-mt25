@@ -1,0 +1,71 @@
+import matplotlib.pyplot as plt
+import matplotlib.cm as cm
+import numpy as np
+
+
+class Funct2D():
+    def __init__(self,func):
+        self.xbounds = [-2, 2]
+        self.ybounds = [-2, 2]
+        self.f = func
+        self.samples = 101 # samples along each of x, y axes
+        self.epsilon = 0.0001 # epsilon because epsilon-delta definition of limit
+
+    def gradient(self,x,y):
+        """Return a gradient vector (u,v) at some (x,y) in Cartesian form
+        Calculation by central difference approximation, governed by self.epsilon"""
+        u = (self.f(x+self.epsilon/2,y)-self.f(x-self.epsilon/2,y))/self.epsilon
+        v = (self.f(x,y+self.epsilon/2)-self.f(x,y-self.epsilon/2))/self.epsilon
+        return u,v
+
+    def hessian(self,x,y):
+        """Return a Hessian matrix ((uu, uv),(uv,vv)) at some (x,y)
+        Calculation by central difference approximation, governed by self.epsilon"""
+        uu = (self.f(x+self.epsilon,y)-2*self.f(x,y)+self.f(x-self.epsilon,y))/self.epsilon**2
+        uv = (self.f(x+self.epsilon/2,y+self.epsilon/2)+self.f(x-self.epsilon/2,y-self.epsilon/2)
+              -self.f(x-self.epsilon/2,y+self.epsilon/2)-self.f(x+self.epsilon/2,y-self.epsilon/2))/self.epsilon**2
+        vv = (self.f(x,y+self.epsilon)-2*self.f(x,y)+self.f(x,y-self.epsilon))/self.epsilon**2
+        return ((uu, uv),(uv,vv))
+
+    def plot2d(self,show_min=False):
+        X = np.linspace(self.xbounds[0],self.xbounds[1],self.samples)
+        Y = np.linspace(self.ybounds[0],self.ybounds[1],self.samples)
+        Xv, Yv = np.meshgrid(X,Y) 
+        f = self.f(Xv,Yv)
+        fig, ax = plt.subplots()
+        # plot and use colour bar
+        cmesh = plt.pcolormesh(X,Y,f,cmap=cm.plasma)
+        fig.colorbar(cmesh)
+        if show_min:
+            self.showmin()
+            fig.legend()
+        ax.set_xlabel("x")
+        ax.set_ylabel("y")
+        plt.show()
+
+    def plot3d(self,show_min=False):
+        X = np.linspace(self.xbounds[0],self.xbounds[1],101)
+        Y = np.linspace(self.ybounds[0],self.ybounds[1],101)
+        Xv, Yv = np.meshgrid(X,Y) 
+        f = self.f(Xv,Yv)
+        fig, ax = plt.subplots(subplot_kw={"projection": "3d"})
+        # plot and use colour bar
+        surf = ax.plot_surface(Xv, Yv, f, cmap=cm.plasma,
+                               linewidth=0, alpha=0.7, antialiased=False)
+        fig.colorbar(surf)
+        if show_min:
+            self.showmin()
+            fig.legend()
+        ax.set_xlabel("x")
+        ax.set_ylabel("y")
+        ax.set_zlabel("Rosenbrock") # This label doesn't fit on certain angles
+        # rotate the axes for better view
+        ax.view_init(azim=75)
+        plt.show()
+
+    def showmin(self):
+        plt.plot(1,1,"ro",label="global minimum at (1,1)")
+
+
+def rosenbrock(x,y):
+    return 100*(y-x**2)**2+(1-x)**2
