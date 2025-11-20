@@ -10,6 +10,11 @@ class Funct2D():
         self.f = func
         self.samples = 101 # samples along each of x, y axes
         self.epsilon = 0.0001 # epsilon because epsilon-delta definition of limit
+        self.error = 0.01 # error for convergence in minsearch
+        self.maxiter = 100
+
+    def pee(self):
+        print("pee")
 
     def run(self,x,y):
         return self.f(x,y)
@@ -30,7 +35,7 @@ class Funct2D():
         vv = (self.f(x,y+self.epsilon)-2*self.f(x,y)+self.f(x,y-self.epsilon))/self.epsilon**2
         return ((uu, uv),(uv,vv))
 
-    def plot2d(self,show_min=False):
+    def plot2d(self,showmin=False):
         X = np.linspace(self.xbounds[0],self.xbounds[1],self.samples)
         Y = np.linspace(self.ybounds[0],self.ybounds[1],self.samples)
         Xv, Yv = np.meshgrid(X,Y) 
@@ -39,14 +44,14 @@ class Funct2D():
         # plot and use colour bar
         cmesh = plt.pcolormesh(X,Y,f,cmap=cm.plasma)
         fig.colorbar(cmesh)
-        if show_min:
-            self.showmin()
+        if showmin:
+            self.show_min()
             fig.legend()
         ax.set_xlabel("x")
         ax.set_ylabel("y")
         plt.show()
 
-    def plot3d(self,show_min=False):
+    def plot3d(self,showmin=False):
         X = np.linspace(self.xbounds[0],self.xbounds[1],101)
         Y = np.linspace(self.ybounds[0],self.ybounds[1],101)
         Xv, Yv = np.meshgrid(X,Y) 
@@ -56,8 +61,8 @@ class Funct2D():
         surf = ax.plot_surface(Xv, Yv, f, cmap=cm.plasma,
                                linewidth=0, alpha=0.7, antialiased=False)
         fig.colorbar(surf)
-        if show_min:
-            self.showmin()
+        if showmin:
+            self.show_min()
             fig.legend()
         ax.set_xlabel("x")
         ax.set_ylabel("y")
@@ -66,8 +71,31 @@ class Funct2D():
         ax.view_init(azim=75)
         plt.show()
 
-    def showmin(self):
+    def show_min(self):
         plt.plot(1,1,"ro",label="global minimum at (1,1)")
+
+    def minsearch(self,searcher,x0,y0):
+        """Uses the searcher to find the global minimum numerically from a start point x,y"""
+        X = np.zeros((1,self.maxiter))
+        Y = np.zeros((1,self.maxiter))
+        F = np.zeros((1,self.maxiter))
+        X[0],Y[0] = x0,y0
+        F[0] = self.f(x0,y0)
+        i = 0
+        while i < self.maxiter:
+            X[i+1],Y[i+1] = searcher.guess(self,X[i],Y[i][1])
+            F[i+1] = self.f(X[i+1],Y[i+1])
+            if F[i+1]-F[i] <= self.error:
+                break
+            i += 1
+        if i >= self.maxiter:
+            raise RuntimeError(f"Max iterations exceeded. The maximum is {self.maxiter}")
+        else:
+            return X[i+1],Y[i+1]
+        
+    def poop(self):
+        pass
+            
 
 class Rosenbrock(Funct2D):
     def __init__(self,func):
@@ -83,6 +111,7 @@ class Rosenbrock(Funct2D):
         uv = -400*x
         vv = 200
         return ((uu,uv),(uv,vv))
+
 
 def rosenbrock(x,y):
     return 100*(y-x**2)**2+(1-x)**2
